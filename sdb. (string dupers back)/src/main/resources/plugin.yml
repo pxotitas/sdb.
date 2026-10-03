@@ -1,8 +1,10 @@
-main: sdb.px.sdb. (string dupers back)
-version: 1.0.0
-name: sdb. (string dupers back)
+main: sdb.px.StringDuperPlugin
+version: ${version}
+name: sdb.
 author: pxotitas
-description: bringing back string dupers for minecraft, on a configurable way. just it.
-api-version: 1.21
-
-
+description: Restores string tripwire duplication with configurable global limits.
+api-version: '26.2'
+commands:
+  stringduper:
+    description: Enables, disables, or toggles string duplication.
+    usage: /stringduper <on|off|toggle>
