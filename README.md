@@ -42,12 +42,12 @@ modules:
   max-active: 4
 
 limits:
-  per-tick: 0.46
-  per-second: 20.0
-  per-hour: 5000.0
+  per-tick: 0.4
+  per-second: 8.0
+  per-hour: 28800.0
 ```
 
-limits are global, shared across the whole server. Set `debug: true` to log water flows targeting tripwire and their validation/rate-limit results.
+limits are global, shared across the whole server. the effective rate is the lowest of the three (per-tick x 20, per-second, per-hour / 3600). Set `debug: true` to log water flows targeting tripwire and their validation/rate-limit results.
 
 ### compatibility
 

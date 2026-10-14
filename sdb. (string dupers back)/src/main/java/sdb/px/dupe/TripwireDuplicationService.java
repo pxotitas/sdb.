@@ -325,10 +325,20 @@ public final class TripwireDuplicationService implements Listener {
                     new ItemStack(Material.STRING, 1));
         }
         logCycle("produced", pending, "allowed", Failure.NONE);
+        if (continueCycles && !registered) {
+            logCycle("not-registered", pending, "allowed", Failure.MAX_ACTIVE_FARMS);
+        }
         if (continueCycles && registered) {
+            CycleKey nextKey = CycleKey.from(pending.farm(), block);
             pendingFlowRefreshes.put(
-                    CycleKey.from(pending.farm(), block),
+                    nextKey,
                     new PendingFlowRefresh(restored.farm(), pending.source()));
+            if (isWaterSource(pending.source()) && !queuedCycles.containsKey(nextKey)) {
+                PendingCycle next = new PendingCycle(
+                        restored.farm(), pending.source(), block, pending.originalData());
+                queuedCycles.put(nextKey, next);
+                logCycle("requeued", next, "not-tested", Failure.NONE);
+            }
         }
         return true;
     }
@@ -342,13 +352,17 @@ public final class TripwireDuplicationService implements Listener {
             if (!isFarmLoaded(refresh.farm()) || !isLoaded(refresh.source())) {
                 continue;
             }
-            if (!isWaterSource(refresh.source()) || !lineFinder.isValidLine(refresh.farm())) {
+            boolean water = isWaterSource(refresh.source());
+            boolean validLine = water && lineFinder.isValidLine(refresh.farm());
+            if (!water || !validLine) {
                 iterator.remove();
+                logRefresh("dropped", refresh, water ? "line-invalid" : "source-not-water");
                 continue;
             }
             try {
                 refresh.source().fluidTick();
                 iterator.remove();
+                logRefresh("ticked", refresh, "none");
             } catch (RuntimeException exception) {
                 plugin.getLogger().log(
                         Level.SEVERE,
@@ -444,6 +458,15 @@ public final class TripwireDuplicationService implements Listener {
                     + "/" + describeBlock(pending.farm().secondHook())
                     + " rate-limiter-state=" + rateLimiterState
                     + " failure-reason=" + failure);
+        }
+    }
+
+    private void logRefresh(String stage, PendingFlowRefresh refresh, String reason) {
+        if (debug) {
+            plugin.getLogger().info("Flow refresh stage=" + stage
+                    + " module=" + refresh.farm().key()
+                    + " source=" + describeBlock(refresh.source())
+                    + " reason=" + reason);
         }
     }
 
